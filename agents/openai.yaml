@@ -1,0 +1,4 @@
+interface:
+  display_name: "叠合板专项校审"
+  short_description: "核对结构图与预制叠合板底筋、桁架连续性、选型及高度并定位差异"
+  default_prompt: "使用 $pc-slab-review 逐板核对叠合板与结构图。"
