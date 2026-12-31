@@ -1,12 +1,14 @@
 import argparse,json
 from pathlib import Path
 from extract import extract,notes
+import dimension_chain
 import slab_match,truss_check,rebar_check,report
 
 def save(path,obj):
     path.write_text(json.dumps(obj,ensure_ascii=False,indent=2),encoding='utf8',errors='backslashreplace')
 
 def audit(pc,config,out):
+    save(out/'dimension_candidates.json',list(dimension_chain.candidates(pc)))
     tables=slab_match.tables(pc)
     lines=[(x,y,t) for x,y,t,l,r in pc if l=='叠合板_桁架筋' and isinstance(t,list)]
     geometry={n:truss_check.geometry(t,lines) for n,t in tables.items() if 'error' not in t}

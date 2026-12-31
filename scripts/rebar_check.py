@@ -1,3 +1,4 @@
+from dimension_chain import compare
 from check import required_count,total_check
 
 def evaluate(table,credits,rule,matched):
@@ -6,8 +7,15 @@ def evaluate(table,credits,rule,matched):
         bars=[(s,q,j) for v,s,q,j in table['bars'] if v.startswith(key)]
         req=rule.get(axis,{})
         need=req.get('count') or required_count(req.get('distance'),req.get('spacing'))
-        dia=req.get('diameter')
         reasons=[]
+        chain=None
+        if req.get('chain'):
+            try:
+                chain=compare(req['chain'],sum(q for s,q,j in bars))
+                reasons.extend(['DH-015 '+w for w in chain['warnings']])
+            except (KeyError, ValueError, TypeError) as exc:
+                reasons.append(f'DH-015 待核 {exc}')
+        dia=req.get('diameter')
         if not dia or any(s!='Φ'+str(dia) for s,q,j in bars):
             reasons.append('直径待核')
         known=req.get('effective')
@@ -18,7 +26,7 @@ def evaluate(table,credits,rule,matched):
         if not matched or (axis=='cross' and not credits):
             reasons.append('匹配待核')
         count,status=total_check(known,credits if axis=='cross' else [],need)
-        result[axis]=dict(schedule=bars,ordinary=known,total=count,required=need,
+        result[axis]=dict(chain=chain,schedule=bars,ordinary=known,total=count,required=need,
                           status='、'.join(reasons) if reasons else status)
     return result
 
