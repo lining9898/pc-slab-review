@@ -1,12 +1,14 @@
 import re
 
+HEIGHTS = {130: 75, 140: 85, 150: 95, 160: 100, 180: 100}
+
 def spec(lengths, h, model, section):
     if not lengths or any(v is None or v<=0 for v in lengths):
         return {"status":"板长待核"}
     m=re.fullmatch(r"([AB])([0-9]+)",model or "")
     required={v>3600 for v in lengths}
     kind="待核" if not m or len(required)>1 else ("需B型" if True in required and m[1]!="B" else "未触发B型" if False in required else "符合")
-    target=h-50 if h and h>50 else None
+    target=HEIGHTS.get(h)
     return dict(conflict=len(set(lengths))>1,kind=kind,target=target,
                 delta=section-target if section is not None and target else None,
                 match=int(m[2])==section if m and section is not None else None)
@@ -52,7 +54,7 @@ if __name__=="__main__":
     assert spec([3600],130,"A75",75)["kind"]=="未触发B型"
     assert spec([3601],140,"A90",90)["kind"]=="需B型"
     assert spec([3500,3800],160,"B100",100)["kind"]=="待核"
-    assert spec([4620,4320],140,"B80",80)["delta"]==-10
+    assert spec([4620,4320],140,"B80",80)["delta"]==-5
     assert credit(True,[(0,3060),(3460,3720)],(0,3720))[0]==0
     assert credit(True,[(0,200),(150,400)],(0,400))[0]==1
     assert credit(True,[(0,300)],(0,400))[0] is None
@@ -69,4 +71,7 @@ if __name__=="__main__":
     assert required_count(3560,150)==25
     assert required_count(2760,130)==23
     assert required_count(None,150) is None
-    print("20 tests passed")
+    for h, height in [(130,75),(140,85),(150,95),(160,100),(180,100)]:
+        assert spec([3620],h,f"B{height}",height)["delta"] == 0
+    assert spec([3620],170,"B100",100)["target"] is None
+    print("26 tests passed")
