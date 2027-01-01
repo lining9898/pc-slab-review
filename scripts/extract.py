@@ -1,9 +1,9 @@
-import ezdxf
-from ezdxf.disassemble import recursive_decompose
 from dwg_convert import drawing
 from check import classify_note
 
 def extract(path, log):
+    import ezdxf
+    from ezdxf.disassemble import recursive_decompose
     with drawing(path,log) as src:
         doc=ezdxf.readfile(src)
     out=[]

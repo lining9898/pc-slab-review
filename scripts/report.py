@@ -10,9 +10,8 @@ def write(path,results,unused):
     for r in results:
         def counts(axis):
             a=r.get(axis,{})
-            return str(a.get('schedule',''))+' '+f"{a.get('total')} / {a.get('required')} {a.get('status','待核')}"
+            return f"普通 {a.get('ordinary')} + 桁架 {a.get('credited')} ="+' '+f"{a.get('total')} / {a.get('required')} {a.get('status','待核')}"
         t=r.get('spec',{})
-        cells=[r['id'],r['issues'] or '外包匹配',str(t.get('model',''))+' '+str(t.get('kind','待核'))+' '+str(r.get('credits','')),t.get('delta') if t.get('delta') is not None else '待核',counts('cross'),counts('width'),r.get('source','')]
+        cells=[' '.join(map(str,[r.get('floor',''),r.get('grid',''),r['id']])),str(r['issues'])+' '+r.get('shape','轮廓待核'),str(t.get('model',''))+' '+str(t.get('kind','待核'))+' '+str(r.get('credits','')),t.get('delta') if t.get('delta') is not None else '待核',counts('cross'),counts('width'),r.get('source','')]
         lines.append('<tr>'+''.join('<td>'+escape(str(c))+'</td>' for c in cells)+'</tr>')
     path.write_text(''.join(lines)+'</table>',encoding='utf8')
-

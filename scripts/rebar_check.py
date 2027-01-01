@@ -23,10 +23,9 @@ def evaluate(table,credits,rule,matched):
             raise ValueError('有效根数须为非负整数且不超过表列件数')
         if known is None:
             reasons.append('有效根数待核')
-        if not matched or (axis=='cross' and not credits):
+        if not matched:
             reasons.append('匹配待核')
-        count,status=total_check(known,credits if axis=='cross' else [],need)
-        result[axis]=dict(chain=chain,schedule=bars,ordinary=known,total=count,required=need,
+        count,status=total_check(known,(credits or [(None,'桁架待核')]) if axis=='cross' else [],need)
+        result[axis]=dict(credited=sum(c==1 for c,_ in credits) if axis=='cross' else 0,chain=chain,schedule=bars,ordinary=known,total=count,required=need,
                           status='、'.join(reasons) if reasons else status)
     return result
-

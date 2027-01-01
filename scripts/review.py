@@ -1,7 +1,7 @@
 import argparse,json
 from pathlib import Path
 from extract import extract,notes
-import dimension_chain
+import dimension_chain,outline,dbs
 import slab_match,truss_check,rebar_check,report
 
 def save(path,obj):
@@ -11,7 +11,8 @@ def audit(pc,config,out):
     save(out/'dimension_candidates.json',list(dimension_chain.candidates(pc)))
     tables=slab_match.tables(pc)
     lines=[(x,y,t) for x,y,t,l,r in pc if l=='叠合板_桁架筋' and isinstance(t,list)]
-    geometry={n:truss_check.geometry(t,lines) for n,t in tables.items() if 'error' not in t}
+    plans=outline.details(pc)
+    geometry={n:dbs.geometry(t,lines,plans.get(n)) if "DBS-" in n else truss_check.geometry(t,lines) for n,t in tables.items() if 'error' not in t}
     results=[]
     mapping=config.get('positions',{})
     unused=set(tables)
@@ -29,7 +30,12 @@ def audit(pc,config,out):
         if 'error' in t:
             problems.append(t['error'])
             continue
+        geo,error=geometry[key]
+        shape=outline.compare(pos['outline'],plans.get(key),name!=key)
+        results[-1].update(shape=shape,floor=rule.get('floor',''),grid=rule.get('grid',''))
         L,W,_=t['size']
+        if geo.get('length')==W:
+            L,W=W,L
         lengths=[L]
         if not pos['box']:
             problems.append('轮廓缺失或重叠')
@@ -39,7 +45,6 @@ def audit(pc,config,out):
             lengths.append(a)
             if max(abs(a-L),abs(b-W))>2:
                 problems.append('尺寸冲突')
-        geo,error=geometry[key]
         if error:
             problems.append(error)
         spec,credits=truss_check.evaluate(t,geo,rule,lengths)
@@ -50,7 +55,7 @@ def audit(pc,config,out):
         result=rebar_check.evaluate(t,credits,rule,not problems)
         results[-1].update(spec=spec,credits=credits,source=rule.get('source',''),**result)
     extra=sorted(unused | (set(mapping)-set(template)))
-    save(out/'details.json',dict(tables=tables,geometry=geometry))
+    save(out/'details.json',dict(tables=tables,geometry=geometry,plans=plans))
     save(out/'positions.json',dict(windows=config.get('windows'),positions=template))
     save(out/'results.json',results)
     report.write(out/'report.html',results,extra)
@@ -80,4 +85,3 @@ def main():
 
 if __name__=='__main__':
     main()
-
