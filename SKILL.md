@@ -18,3 +18,6 @@ description: 用户要求校审叠合板、对比结构与装配式 DWG 底筋�
 
 ## v2.2 补充
 执行 references/rules.md 的 DH-016～019。逐位置填 floor、grid、source；仅在确认同向折算条件后填写有效区。DBS 的 details.json 中 axis 为详图桁架方向，span 按该轴取值。核对 shape 与 issues 两列，单独报告未覆盖的模板、缺角与洞口。相同规格超配不报错，明确列出普通筋 + 可折算桁架与要求根数。严禁把项目文件、坐标或截图加入公共仓库。
+
+## 穿板复核
+涉及给排水、消防、喷淋或地漏时执行 DH-020。按点位分段取证后调用 scripts/penetration.py 的 classify，单列转弯标高待核项。
